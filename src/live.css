@@ -1,0 +1,139 @@
+.live-drawer .ant-drawer-body {
+  padding: 18px 22px 26px;
+}
+.live-drawer .ant-drawer-header {
+  border-color: var(--line);
+}
+.live-drawer .ant-drawer-body,
+.live-drawer .ant-drawer-header {
+  background: var(--surface);
+  color: var(--ink);
+}
+.feed-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.feed-meta strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.feed-meta time,
+.feed-meta small,
+.event-row small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.feed-meta time {
+  flex: none;
+}
+.intake {
+  display: grid;
+  gap: 10px;
+  padding: 2px 0 18px;
+}
+.intake .desk-timer {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.event-row summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--accent);
+  margin-top: 5px;
+}
+.queue-order {
+  margin: 20px 0 8px;
+}
+.queue-line {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+  padding: 14px 12px;
+}
+.queue-line[data-selected="true"] {
+  border-radius: 8px;
+  background: var(--field-bg);
+  border-color: transparent;
+}
+.queue-line[data-selected="true"] + .queue-line {
+  border-color: transparent;
+}
+.queue-line .ant-btn {
+  margin-inline: -7px;
+  font-size: 13px;
+}
+.queue-line .desk-timer {
+  font-size: 13px;
+}
+.current-label {
+  color: var(--positive);
+  font-weight: 600;
+}
+.log-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.log-filters > :last-child {
+  grid-column: 1/-1;
+}
+.log-filters .ant-select-placeholder,
+.log-filters input::placeholder {
+  color: var(--muted);
+}
+.event-link {
+  padding: 0;
+  font-size: 13px;
+}
+.event-log {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.event-log h3 {
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin: 14px 0;
+}
+.event-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  position: relative;
+  padding-bottom: 22px;
+}
+.event-row p {
+  margin: 5px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.event-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--field-bg);
+}
+.event-log li:not(:last-child) .event-row::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 36px;
+  bottom: 4px;
+  background: var(--line);
+  width: 1px;
+}

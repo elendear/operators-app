@@ -1,0 +1,43 @@
+{
+  "name": "operators-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test tests/deferrals.test.mjs",
+    "test:desktop": "node --test tests/desktop.test.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-bold": "^3.35.2",
+    "@tiptap/extension-document": "^3.35.2",
+    "@tiptap/extension-link": "^3.35.2",
+    "@tiptap/extension-paragraph": "^3.35.2",
+    "@tiptap/extension-text": "^3.35.2",
+    "@tiptap/extension-text-style": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "antd": "^6.7.4",
+    "dayjs": "1.11.23",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^0.577.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "playwright": "1.62.1",
+    "typescript": "^5.9.0",
+    "vite": "^7.3.0",
+    "vite-plugin-static-copy": "^4.1.1"
+  }
+}

@@ -1,0 +1,184 @@
+.handoff-line,
+.handoff-context,
+.handoff-sheet h1,
+.handoff-line > strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.handoff-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.handoff-context {
+  background: var(--surface);
+  padding: 4px 16px;
+  border-radius: 6px;
+}
+.handoff-context > span {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.handoff-wait {
+  color: var(--ink);
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.handoff-sheet,
+.handoff-modal .ant-modal-container {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 48px);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 10px;
+}
+.handoff-sheet {
+  width: min(760px, 100%);
+}
+.handoff-sheet h1 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.handoff-sheet header {
+  border-bottom: 1px solid var(--line);
+}
+.handoff-sheet header,
+.handoff-sheet footer {
+  padding: 16px 24px;
+}
+.handoff-sheet footer {
+  border-top: 1px solid var(--line);
+}
+.handoff-sheet footer p {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.handoff-wait .handoff-sheet .ant-btn-primary:not(:disabled),
+.handoff-wait .handoff-sheet .ant-btn-primary:not(:disabled):hover,
+.desk-modal.handoff-modal .ant-btn-primary:not(:disabled):hover {
+  background: var(--ink);
+  color: var(--surface);
+}
+.handoff-sheet .ant-btn-primary:not(:disabled):hover {
+  opacity: 0.85;
+}
+.handoff-content,
+.handoff-modal .ant-modal-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-gutter: stable;
+}
+.handoff-content {
+  padding: 20px 24px;
+}
+.handoff-fields {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 16px;
+  margin-block: 18px;
+}
+.handoff-fields label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.handoff-fields .ant-select,
+.handoff-picker.ant-select {
+  width: 100%;
+}
+.handoff-picker {
+  margin-bottom: 20px;
+}
+.handoff-line strong,
+.handoff-row strong {
+  font-weight: 600;
+}
+.handoff-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.handoff-sheet h3,
+.handoff-modal h3 {
+  margin-top: 20px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.handoff-row {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.handoff-row:last-child {
+  padding-bottom: 0;
+}
+.handoff-row .ant-tag {
+  margin-inline: 8px 0;
+  color: var(--ink);
+  background: var(--field-bg);
+}
+.handoff-row .ant-input {
+  margin-top: 10px;
+}
+.handoff-row details,
+.handoff-skip,
+.handoff-meta {
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 13px;
+}
+.handoff-row summary {
+  color: var(--pending);
+  cursor: pointer;
+}
+.handoff-row ul {
+  padding-inline-start: 18px;
+  list-style: disc;
+}
+.handoff-instruction,
+.queue-handoff {
+  padding: 10px 12px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--field-bg);
+  border-radius: 6px;
+  color: var(--ink);
+}
+.queue-handoff {
+  font-size: 13px;
+  margin: 0;
+}
+.handoff-problem {
+  color: var(--negative);
+}
+.handoff-count {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.handoff-count > :last-child { margin-left: auto; white-space: nowrap; }
+.unsent-comments {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--field-bg);
+  border-radius: var(--field-radius);
+}
+.unsent-comments summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.unsent-comments p { margin: 8px 0; color: var(--muted); }
+.unsent-comments .ant-typography { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.handoff-modal .ant-modal-footer :is(.ant-checkbox-wrapper, .handoff-problem) {
+  display: flex;
+  text-align: start;
+  margin-bottom: 12px;
+}
