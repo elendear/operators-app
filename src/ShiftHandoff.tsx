@@ -34,6 +34,7 @@ type Props = {
   blocked?: string;
   warning?: React.ReactNode;
   drafts: ReadonlyMap<string, ComposerDraft>;
+  jiraEdits: ReadonlyMap<string, string>;
   preparation?: HandoffDraft;
   keep: (draft: HandoffDraft) => void;
   send: (to: string, note: string, steps: Record<string, string>) => void;
@@ -66,11 +67,28 @@ function CharacterCount({
   );
 }
 
-export function UnsentComments({ drafts }: Pick<Props, "drafts">) {
+export function UnsentDrafts({
+  drafts,
+  jiraEdits,
+}: Pick<Props, "drafts" | "jiraEdits">) {
+  if (!drafts.size && !jiraEdits.size) return null;
   return (
     <details className="unsent-comments">
-      <summary>Review unsent comments ({drafts.size})</summary>
+      <summary>
+        {jiraEdits.size ? "Review unsaved drafts" : "Review unsent comments"}{" "}
+        ({drafts.size + jiraEdits.size})
+      </summary>
       <p>Copy anything you need. Continuing deletes these drafts.</p>
+      {[...jiraEdits].map(([id, text]) => (
+        <div key={"jira-" + id}>
+          <strong>{id} · Jira edits</strong>
+          {text ? (
+            <Typography.Paragraph copyable>{text}</Typography.Paragraph>
+          ) : (
+            <p>Cleared text. The saved draft is unchanged.</p>
+          )}
+        </div>
+      ))}
       {[...drafts].map(([id, draft]) => {
         const original = draft.original && draftText(draft.original);
         return (
@@ -199,6 +217,7 @@ export default function ShiftHandoff({
   blocked,
   warning,
   drafts,
+  jiraEdits,
   preparation,
   keep,
   send,
@@ -297,6 +316,7 @@ export default function ShiftHandoff({
       </DeskModal>
     );
   const items = handoffItems(s);
+  const unsaved = drafts.size > 0 || jiraEdits.size > 0;
   const totals = shiftTotals(s);
   const tooLong =
     note.length > handoffNoteLimit ||
@@ -320,13 +340,16 @@ export default function ShiftHandoff({
               {blocked}
             </p>
           )}
-          {drafts.size > 0 && (
+          {unsaved && (
             <Checkbox
               checked={discard}
               onChange={(e) => allowDiscard(e.target.checked)}
             >
-              Discard unsent comments on {[...drafts.keys()].join(", ")} when
-              handing over
+              Discard{" "}
+              {drafts.size > 0 &&
+                "unsent comments on " + [...drafts.keys()].join(", ")}
+              {drafts.size > 0 && jiraEdits.size > 0 && " and "}
+              {jiraEdits.size > 0 && "unsaved Jira edits"} when handing over
             </Checkbox>
           )}
           <div className="handoff-line">
@@ -339,7 +362,7 @@ export default function ShiftHandoff({
                 !items.length ||
                 !!blocked ||
                 tooLong ||
-                (!!drafts.size && !discard)
+                (unsaved && !discard)
               }
               onClick={() => send(to, note, steps)}
             >
@@ -359,7 +382,7 @@ export default function ShiftHandoff({
         Approved {totals.approved} ({money(totals.total)} USD) · Declined{" "}
         {totals.declined}
       </p>
-      {drafts.size > 0 && <UnsentComments drafts={drafts} />}
+      <UnsentDrafts drafts={drafts} jiraEdits={jiraEdits} />
       <div className="handoff-fields">
         <div>
           <label htmlFor="next-operator">Next operator</label>
@@ -396,8 +419,8 @@ export default function ShiftHandoff({
       </h3>
       <p className="handoff-meta">
         All open requests keep their order and deadlines. The next operator
-        accepts in this browser. Jira drafts stay with you. Unsent handoff notes
-        stay in this tab until you reload or restart.
+        accepts in this browser. Saved Jira drafts stay with you. Unsent handoff
+        notes stay in this tab until you reload or restart.
       </p>
       <ul className="handoff-list">
         {items.map((item) => (

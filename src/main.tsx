@@ -377,6 +377,8 @@ function Workstation({
 }) {
   const [leaving, askExit] = useState<ExitAction>();
   const [drafts] = useState(() => new Map<string, ComposerDraft>());
+  // Like comment drafts, edits belong to this operator's workstation only.
+  const [jiraEdits] = useState(() => new Map<string, string>());
   const [handoff, showHandoff] = useState<"prepare" | "history">();
   const [preparation, keepPreparation] = useState<HandoffDraft>();
   const previous = s.handoffs?.at(-1);
@@ -793,6 +795,7 @@ function Workstation({
       s={s}
       action={leaving}
       drafts={drafts}
+      jiraEdits={jiraEdits}
       hasNote={
         !!preparation &&
         !!(preparation.note || Object.values(preparation.steps).some(Boolean))
@@ -870,6 +873,7 @@ function Workstation({
       blocked={blocked}
       warning={warning}
       drafts={drafts}
+      jiraEdits={jiraEdits}
       preparation={preparation}
       keep={keepPreparation}
       signOut={() => askExit("Sign out")}
@@ -881,6 +885,7 @@ function Workstation({
         keepPreparation(undefined);
         showHandoff(undefined);
         drafts.clear();
+        jiraEdits.clear();
         setUndoStack([]);
         announce(undefined);
       }}
@@ -1337,6 +1342,7 @@ function Workstation({
                     <ClientActions
                       d={d}
                       session={s}
+                      jiraEdits={jiraEdits}
                       update={update}
                       onInspect={(name) =>
                         record(d.id, "Review", name + " opened")
@@ -1642,6 +1648,7 @@ function Workstation({
           tool={tool}
           d={d}
           session={s}
+          jiraEdits={jiraEdits}
           update={update}
           edit={edit}
           close={() => showTool(undefined)}

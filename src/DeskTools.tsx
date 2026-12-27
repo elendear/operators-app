@@ -236,6 +236,7 @@ function RequestPicker({
 
 type ToolProps = {
   writeComment: () => void;
+  jiraEdits: Map<string, string>;
   tool: Tool;
   d: Deposit;
   session: Session;
@@ -251,29 +252,46 @@ function depositTotals(d: Deposit) {
     total: completed.reduce((sum, row) => sum + row.amount, 0),
   };
 }
-type ClientProps = Pick<ToolProps, "d" | "session" | "update">;
+type ClientProps = Pick<ToolProps, "d" | "session" | "update" | "jiraEdits">;
 
 function JiraDraft({
   d,
   session: s,
+  jiraEdits,
   update,
   close,
 }: ClientProps & { close: () => void }) {
   const key = ticketKey(s, d.id);
-  const [ticket, setTicket] = useState(s.tickets?.[key] ?? "");
+  const saved = s.tickets?.[key] ?? "";
+  const [ticket, setTicket] = useState(() => jiraEdits.get(d.id) ?? saved);
+  const dirty = ticket !== saved;
+  function write(text: string) {
+    setTicket(text);
+    if (text === saved) jiraEdits.delete(d.id);
+    else jiraEdits.set(d.id, text);
+  }
   return (
     <div className="tool-content jira-draft">
       <p>
-        Draft for {d.id} · {d.client}. Saved only in this browser.
+        Draft for {d.id} · {d.client}
+        <br />
+        {dirty
+          ? "Unsaved edits stay in this tab until reload."
+          : "Drafts are saved only in this browser."}
       </p>
       <Input.TextArea
         aria-label="Issue description"
         value={ticket}
-        onChange={(e) => setTicket(e.target.value)}
+        onChange={(e) => write(e.target.value)}
         rows={4}
         placeholder="Use demo IDs only…"
       />
       <Space className="jira-actions" wrap>
+        {dirty && (
+          <Button type="text" danger onClick={() => write(saved)}>
+            Discard edits
+          </Button>
+        )}
         {ticket.trim() && (
           <Typography.Text copyable={{ text: d.id + " · " + ticket }}>
             Copy issue
@@ -281,7 +299,9 @@ function JiraDraft({
         )}
         <Button
           type="primary"
+          disabled={!dirty}
           onClick={() => {
+            jiraEdits.delete(d.id);
             update({ tickets: { ...s.tickets, [key]: ticket } });
             close();
           }}
@@ -610,7 +630,7 @@ function DetailButtons({
             </section>
           }
           afterOpenChange={(open) => {
-            if (open)
+            if (open && !popup.current?.contains(document.activeElement))
               popup.current
                 ?.querySelector<HTMLElement>(
                   content ? "textarea" : "header button",

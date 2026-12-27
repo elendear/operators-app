@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Checkbox } from "antd";
 import { CircleStop, LogOut } from "lucide-react";
 import { DeskModal } from "./DeskModal";
-import { UnsentComments } from "./ShiftHandoff";
+import { UnsentDrafts } from "./ShiftHandoff";
 import type { ComposerDraft } from "./Comments";
 import {
   deferredRequests,
@@ -17,6 +17,7 @@ export function LeaveShift({
   s,
   action,
   drafts,
+  jiraEdits,
   hasNote,
   blocked,
   close,
@@ -25,6 +26,7 @@ export function LeaveShift({
   s: Session;
   action: ExitAction;
   drafts: ReadonlyMap<string, ComposerDraft>;
+  jiraEdits: ReadonlyMap<string, string>;
   hasNote: boolean;
   blocked?: string;
   close: () => void;
@@ -34,7 +36,11 @@ export function LeaveShift({
   const { approved, declined, total } = shiftTotals(s);
   const [discard, confirm] = useState(false);
   const [error, fail] = useState(false);
-  const unsent = !!drafts.size || hasNote;
+  const unsent = [
+    drafts.size && "unsent comments",
+    jiraEdits.size && "unsaved Jira edits",
+    hasNote && "unsent handoff notes",
+  ].filter((item): item is string => typeof item === "string");
   return (
     <DeskModal
       icon={end ? CircleStop : LogOut}
@@ -42,7 +48,7 @@ export function LeaveShift({
       centered
       okText={action}
       onCancel={close}
-      okButtonProps={{ disabled: !!blocked || (unsent && !discard) }}
+      okButtonProps={{ disabled: !!blocked || (unsent.length > 0 && !discard) }}
       onOk={() => {
         try {
           leave();
@@ -70,15 +76,13 @@ export function LeaveShift({
           This browser keeps your queue, documents and history. Arrival and
           return deadlines keep running.
         </p>
-        {!!drafts.size && <UnsentComments drafts={drafts} />}
-        {unsent && (
+        <UnsentDrafts drafts={drafts} jiraEdits={jiraEdits} />
+        {unsent.length > 0 && (
           <Checkbox
             checked={discard}
             onChange={(event) => confirm(event.target.checked)}
           >
-            Discard {drafts.size ? "unsent comments" : ""}
-            {drafts.size && hasNote ? " and " : ""}
-            {hasNote ? "unsent handoff notes" : ""}
+            Discard {new Intl.ListFormat("en").format(unsent)}
           </Checkbox>
         )}
         {(blocked || error) && (

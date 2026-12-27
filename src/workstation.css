@@ -340,6 +340,21 @@ button:focus-visible {
   font: inherit;
 }
 .ant-btn.copy-text:enabled { cursor: pointer; }
+.copy-control {
+  position:relative;
+  display:inline-flex;
+  max-width:100%;
+  vertical-align:middle;
+}
+.copy-control:has(.manual-copy) .copy-text { opacity:0; pointer-events:none; }
+.copy-control .manual-copy {
+  position:absolute;
+  inset-inline:0;
+  top:50%;
+  transform:translateY(-50%);
+  font:inherit;
+  user-select:text;
+}
 .copy-text[data-copied="true"] { color: var(--positive); }
 .review-warning { color: var(--negative); font-weight:600; }
 .session-end small { text-align:center; font-size:14px; padding-inline: 12px; }

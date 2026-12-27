@@ -75,6 +75,7 @@
   padding-block: 14px;
   max-height: calc(100dvh - 166px);
   overflow-y: auto;
+  scroll-padding-block: 14px;
   font-size: 14px;
 }
 .shift-overview section + section {

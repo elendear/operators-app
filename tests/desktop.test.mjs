@@ -67,6 +67,150 @@ test("Sign in keeps the form centered without the workspace branding", async (t)
   }
 });
 
+test("Shift overview keeps keyboard focus visible at zoomed desktop sizes", async (t) => {
+  const { page, button } = await desk(t, { login: false });
+  const checkFocus = async (id) => {
+    await page.waitForFunction((id) => document.activeElement?.id === id, id);
+    const visible = await page.evaluate(() => {
+      const field = document.activeElement;
+      const row = field.closest(".overview-row").getBoundingClientRect();
+      const body = field.closest(".ant-modal-body").getBoundingClientRect();
+      return row.top >= body.top && row.bottom <= body.bottom;
+    });
+    assert.ok(visible, id + " must be fully visible");
+  };
+  for (const [width, height] of [
+    [640, 360], [683, 384], [720, 450], [960, 540],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const reducedMotion of ["no-preference", "reduce"]) {
+      await page.emulateMedia({ reducedMotion });
+      await button("Sign in").press("Enter");
+      await checkFocus("review-order");
+      await page.keyboard.press("Tab");
+      await checkFocus("automatic");
+      await page.keyboard.press("Shift+Tab");
+      await checkFocus("review-order");
+      await page.keyboard.press("Escape");
+      await button("Sign in").waitFor();
+    }
+  }
+});
+
+test("Denied clipboard access leaves a selected value for manual copying", async (t) => {
+  const { page, button } = await desk(t, { clock: true });
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        async writeText() {
+          throw new DOMException("Denied", "NotAllowedError");
+        },
+      },
+    });
+  });
+  const field = page.getByRole("textbox", { name: "Copy manually" });
+  for (const value of ["DEP-001", "DEMO-001"]) {
+    if (value === "DEMO-001") await button(value).click();
+    const copy = button("Copy " + value);
+    if (value === "DEP-001") await copy.press("Enter");
+    else await copy.click();
+    await field.waitFor();
+    await page.clock.fastForward(2000);
+    assert.deepEqual(
+      await field.evaluate((el) => [
+        el === document.activeElement,
+        el.readOnly,
+        el.value.slice(el.selectionStart, el.selectionEnd),
+      ]),
+      [true, true, value],
+    );
+    await page.getByRole("tooltip").getByText(/Ctrl\+C/).waitFor();
+    await page.keyboard.press("Escape");
+    await field.waitFor({ state: "hidden" });
+    assert.ok(await copy.evaluate((el) => el === document.activeElement));
+  }
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {};
+  });
+  const copy = button("Copy DEP-001");
+  await copy.click();
+  await page.getByRole("status").filter({ hasText: "Copied" }).waitFor();
+  assert.equal(await copy.innerText(), "DEP-001");
+  await page.clock.fastForward(2000);
+  assert.equal(await copy.getAttribute("data-copied"), "false");
+});
+
+test("Jira edits survive dismissal and request changes until saved or discarded", async (t) => {
+  const { page, button, session, search } = await desk(t);
+  const editor = page.getByLabel("Issue description");
+  await button("Jira").click();
+  await editor.fill("Check the amount");
+  await page.getByLabel("External ID").click();
+  await editor.waitFor({ state: "hidden" });
+  await button("Jira").click();
+  assert.equal(await editor.inputValue(), "Check the amount");
+  await editor.press("Escape");
+  await search("DEP-002");
+  await button("Jira").click();
+  assert.equal(await editor.inputValue(), "");
+  await editor.fill("Second request");
+  await editor.press("Escape");
+  await search("DEP-001");
+  await button("Open operator menu").click();
+  await page.locator(".ant-drawer").getByRole("button", { name: "Jira" }).click();
+  assert.equal(await editor.inputValue(), "Check the amount");
+  assert.doesNotMatch(JSON.stringify(await session()), /Check the amount|Second request/);
+  await button("Save draft").click();
+  await editor.waitFor({ state: "hidden" });
+  assert.equal((await session()).tickets["DEP-001"], "Check the amount");
+  await button("Jira").click();
+  await editor.fill("");
+  await editor.press("Escape");
+  await button("Jira").click();
+  assert.equal(await editor.inputValue(), "");
+  await button("Discard edits").click();
+  assert.equal(await editor.inputValue(), "Check the amount");
+  assert.ok(await button("Save draft").isDisabled());
+  await editor.press("Escape");
+  await search("DEP-002");
+  await button("Jira").click();
+  assert.equal(await editor.inputValue(), "Second request");
+  await button("Discard edits").click();
+  assert.equal(await editor.inputValue(), "");
+  await editor.press("Escape");
+  await button("Open operator menu").click();
+  await button("Sign out").click();
+  assert.ok(await button("Sign out").isEnabled());
+});
+
+test("Unsaved Jira edits require confirmation and stay private on handoff", async (t) => {
+  const { page, button, session } = await desk(t);
+  const editor = page.getByLabel("Issue description");
+  await button("Jira").click();
+  await editor.fill("Unfinished demo issue");
+  await editor.press("Escape");
+  for (const action of ["Sign out", "End shift"]) {
+    await button("Open operator menu").click();
+    await button(action).click();
+    assert.ok(await button(action).isDisabled());
+    await page.getByText("Review unsaved drafts (1)").click();
+    await page.getByText("Unfinished demo issue").waitFor();
+    await button("Cancel").click();
+  }
+  await button("Open operator menu").click();
+  await button("Hand over shift").click();
+  const send = button("Hand over to Operator 02");
+  assert.ok(await send.isDisabled());
+  await page.getByText(/Discard unsaved Jira edits/).click();
+  await send.click();
+  await button("Accept as Operator 02").click();
+  await button("Jira").click();
+  assert.equal(await editor.inputValue(), "");
+  assert.doesNotMatch(JSON.stringify(await session()), /Unfinished demo issue/);
+});
+
 test("Sign in, configure, pause by signing out, resume and end a shift", async (t) => {
   const { page, button, session } = await desk(t, {
     clock: true,

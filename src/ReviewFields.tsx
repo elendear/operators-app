@@ -1,42 +1,77 @@
-import { Button, Input, Select, Tag } from "antd";
+import { Button, Input, Select, Tag, Tooltip } from "antd";
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, CreditCard, Landmark, Wallet } from "lucide-react";
 import { money, paymentGroups, paymentMethod, type Provider } from "./data";
 
 export function CopyText({ value }: { value: string }) {
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState<"copied" | "manual">();
+  const copied = feedback === "copied";
+  const manual = feedback === "manual";
+  const button = useRef<HTMLButtonElement>(null);
+  const instructions =
+    "Copy failed. Press Ctrl+C or ⌘C, or right-click and choose Copy.";
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   async function copy() {
+    const previousFocus = document.activeElement;
     try {
       await navigator.clipboard.writeText(value);
-      setFeedback("Copied");
+      if (!button.current) return;
+      clearTimeout(timer.current);
+      setFeedback("copied");
+      timer.current = setTimeout(() => setFeedback(undefined), 1500);
     } catch {
-      setFeedback("Copy failed");
+      if (!button.current || document.activeElement !== previousFocus) return;
+      clearTimeout(timer.current);
+      setFeedback("manual");
     }
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setFeedback(""), 1500);
   }
   return (
-    <Button
-      type="link"
-      className="copy-text"
-      icon={
-        feedback === "Copied" ? (
-          <Check className="copy-success" size={14} aria-hidden />
-        ) : (
-          <Copy size={14} aria-hidden />
-        )
-      }
-      iconPlacement="end"
-      aria-label={"Copy " + value}
-      data-copied={feedback === "Copied"}
-      aria-live="polite"
-      onClick={copy}
-    >
-      {feedback || value}
-    </Button>
+    <span className="copy-control">
+      <Button
+        ref={button}
+        type="link"
+        className="copy-text"
+        icon={
+          copied ? (
+            <Check className="copy-success" size={14} aria-hidden />
+          ) : (
+            <Copy size={14} aria-hidden />
+          )
+        }
+        iconPlacement="end"
+        aria-label={"Copy " + value}
+        data-copied={copied}
+        tabIndex={manual ? -1 : undefined}
+        onClick={copy}
+      >
+        {value}
+      </Button>
+      <span className="sr-only" role="status">
+        {copied && "Copied"}
+      </span>
+      {manual && (
+        <Tooltip open title={instructions} placement="bottom" trigger={[]}>
+          <Input
+            autoFocus
+            readOnly
+            size="small"
+            className="manual-copy"
+            aria-label="Copy manually"
+            value={value}
+            onFocus={(event) => event.target.select()}
+            onBlur={() => setFeedback(undefined)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                button.current?.focus();
+              }
+            }}
+          />
+        </Tooltip>
+      )}
+    </span>
   );
 }
 function parseAmount(value: string) {

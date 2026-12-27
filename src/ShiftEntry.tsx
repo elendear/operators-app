@@ -367,7 +367,11 @@ export function ShiftOverview({
       <TeamWorkload />
       <ShiftNotes s={s} />
       {!resumed && !complete && (
-        <section>
+        <section
+          onFocus={(event) =>
+            event.currentTarget.scrollIntoView({ block: "nearest" })
+          }
+        >
           {!!s.queue.length && (
             <div className="overview-row">
               <label htmlFor="review-order">Review order</label>
