@@ -3,10 +3,10 @@
   align-items:center;
   gap:10px;
   color:var(--ink);
-  font-size:18px;
+  font-size:1.125rem;
   letter-spacing:-.25px;
   font-weight:600;
-  line-height:24px;
+  line-height:calc(24 / 18);
   vertical-align:middle;
 }
 .overlay-heading svg { stroke-width:1.8; flex:none; }
@@ -52,8 +52,8 @@
 .desk-modal .ant-input::placeholder, .desk-modal .ant-select-placeholder {color:var(--muted);}
 .desk-modal .dialog-help, .desk-settings p, .date-editor small, .jira-draft p {
   color:var(--muted);
-  font-size:14px;
-  line-height:22px;
+  font-size:0.875rem;
+  line-height:calc(22 / 14);
 }
 .desk-modal .dialog-actions {
   display:flex;

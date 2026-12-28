@@ -520,7 +520,7 @@ test("Correcting an incoming amount preserves the request, receipt and approved 
   await button("Cancel").click();
   await button("Use receipt amount · 740.00 USD").click();
   assert.equal(await amount.inputValue(), "740.00");
-  await button("Reset changes").click();
+  await button("Reset amount").click();
   assert.equal(await amount.inputValue(), "700.00");
   await amount.fill("740");
   await amount.press("Enter");
@@ -592,7 +592,17 @@ test("Correction details are optional, searchable and kept with the reviewed amo
   await dialog.getByText("Previous amount · 740.00 USD").waitFor();
   await dialog.locator("textarea").fill("Second correction");
   await button("Save details").click();
-  await button("Reset changes").click();
+  const reset = button("Reset amount");
+  await reset.press("Enter");
+  await dialog.getByText(/This clears the current correction details/).waitFor();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.ok(await reset.evaluate((el) => el === document.activeElement));
+  assert.equal((await session()).edits["DEP-005"].correction.comment, "Second correction");
+  await reset.click();
+  await dialog.getByText("Reset amount to 700.00 USD?").waitFor();
+  await dialog.getByRole("button", { name: "Reset amount" }).click();
+  assert.equal(await page.getByLabel("Amount in USD").inputValue(), "700.00");
   await button("Event history").click();
   await page.locator(".event-log").getByText("Second correction").waitFor();
   await page.locator(".event-log").getByText(comment).waitFor();
@@ -1099,7 +1109,7 @@ test("A deferred deposit returns after reload without interrupting review, and b
   await button("Approve").click();
   await dialog.getByText(/50\.00 USD above receipt/).waitFor();
   await button("Cancel").click();
-  await button("Reset changes").click();
+  await button("Reset amount").click();
   await button("Approve").click();
   await button("Copy DEP-003").waitFor();
   await page.reload();
@@ -2059,6 +2069,76 @@ test("Returned handoff keeps Skip details keyboard accessible and the receipt be
     });
     assert.ok(visible, "Amount, receipt total and decisions at " + width);
   }
+});
+
+test("Upload and drop warn about shared local files in both document views", async (t) => {
+  const { page, button } = await desk(t);
+  const notice = /Use sample files only.*this browser.*all demo accounts/;
+  for (const selector of [".proof", ".document-dialog"]) {
+    if (selector === ".document-dialog") await button("Expand document viewer").click();
+    const view = page.locator(selector);
+    const upload = view.getByRole("button", { name: "Upload", exact: true });
+    const text = view.locator(".upload-notice");
+    await text.waitFor();
+    assert.match(await text.innerText(), notice);
+    await upload.focus();
+    const ids = await upload.getAttribute("aria-describedby");
+    assert.ok(ids.split(" ").includes(await text.getAttribute("id")));
+    const drag = await page.evaluateHandle(() => {
+      const data = new DataTransfer();
+      data.items.add(new File(["sample"], "sample.pdf", { type: "application/pdf" }));
+      return data;
+    });
+    await view.locator(".document-frame").dispatchEvent("dragover", { dataTransfer: drag });
+    const drop = view.locator(".document-drop");
+    await drop.waitFor();
+    assert.match(await drop.textContent(), notice);
+    await view.locator(".document-frame").dispatchEvent("dragleave", { dataTransfer: drag });
+    await drop.waitFor({ state: "hidden" });
+    await drag.dispose();
+  }
+});
+
+test("Reset amount keeps the external ID and needs no confirmation without a note", async (t) => {
+  const { page, button, session } = await desk(t);
+  const amount = page.getByLabel("Amount in USD");
+  const external = page.getByLabel("External ID");
+  await external.fill("DEMO-LOCAL");
+  await amount.fill("2100");
+  await amount.press("Tab");
+  await button("Reset amount").press("Enter");
+  assert.equal(await amount.inputValue(), "2,000.00");
+  assert.ok(await amount.evaluate((el) => el === document.activeElement));
+  assert.equal(await external.inputValue(), "DEMO-LOCAL");
+  assert.equal((await session()).edits["DEP-001"].external, "DEMO-LOCAL");
+  assert.equal(await page.getByRole("dialog").count(), 0);
+});
+
+test("Body, headings and help text keep their proportions with larger type", async (t) => {
+  const { page, button } = await desk(t, { login: false });
+  await button("Sign in").click();
+  const checkLines = async (rows) => {
+    for (const scale of [1, 1.25]) {
+      await page.evaluate((size) => {
+        document.documentElement.style.fontSize = size + "px";
+      }, 16 * scale);
+      for (const [selector, size, line] of rows) {
+        const [font, height] = await page.locator(selector).first().evaluate((el) => {
+          const s = getComputedStyle(el);
+          return [parseFloat(s.fontSize), parseFloat(s.lineHeight)];
+        });
+        assert.ok(Math.abs(font - size * scale) < 0.1, selector + " font size");
+        assert.ok(Math.abs(height - line * scale) < 0.1, selector + " line height");
+      }
+    }
+  };
+  await checkLines([["body", 14, 20], [".overlay-heading", 18, 24]]);
+  await button("Start shift").click();
+  await button("Approve").waitFor();
+  await checkLines([
+    [".panel-title", 16, 22], [".panel-value", 20, 28],
+    [".caption", 14, 18], [".supporting-text", 12, 16], [".upload-notice", 13, 18],
+  ]);
 });
 
 test("Expanded text spacing keeps receipt labels and correction actions inside their columns", async (t) => {

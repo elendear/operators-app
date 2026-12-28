@@ -429,7 +429,7 @@ function Workstation({
   const [history, showHistory] = useState<HistoryRow>();
   const [receipt, showReceipt] = useState(false);
   const [decision, confirm] = useState<Outcome>();
-  const [correctionOpen, showCorrection] = useState(false);
+  const [correctionDialog, showCorrection] = useState<"edit" | "reset">();
   const [decisionsOpen, showDecisions] = useState(false);
   const [deferredOpen, showDeferred] = useState(false);
   const [invalidId, setInvalid] = useState<string>();
@@ -595,7 +595,7 @@ function Workstation({
     history ||
     receipt ||
     decision ||
-    correctionOpen ||
+    correctionDialog ||
     decisionsOpen ||
     deferredOpen ||
     s.paused
@@ -622,6 +622,10 @@ function Workstation({
     setInvalid(undefined);
     preview(undefined);
   }, [d?.id]);
+  useLayoutEffect(() => {
+    // Applying an amount replaces the input and removes the triggering button.
+    if (revision) document.getElementById("deposit-amount")?.focus();
+  }, [revision]);
   useEffect(() => {
     if (!latest || hovering || focused || overlay) return;
     const timer = window.setTimeout(() => setUndoStack([]), 8000);
@@ -1104,6 +1108,10 @@ function Workstation({
     setInvalid(undefined);
     notice.success(message);
   }
+  function resetAmount() {
+    showCorrection(undefined);
+    applyAmount(requested, "Amount restored");
+  }
   function edit(patch: PaymentEdit) {
     set((prev) => editRequest(prev, current, patch));
   }
@@ -1422,11 +1430,13 @@ function Workstation({
                           <Button
                             type="link"
                             className="reset-amount"
-                            onClick={() =>
-                              applyAmount(requested, "Amount restored")
-                            }
+                            aria-haspopup={explanation ? "dialog" : undefined}
+                            onClick={() => {
+                              if (explanation) showCorrection("reset");
+                              else resetAmount();
+                            }}
                           >
-                            Reset changes
+                            Reset amount
                           </Button>
                         )}
                       </div>
@@ -1453,7 +1463,7 @@ function Workstation({
                             )
                           }
                           aria-haspopup="dialog"
-                          onClick={() => showCorrection(true)}
+                          onClick={() => showCorrection("edit")}
                         >
                           {explanation
                             ? "Edit correction details"
@@ -1662,17 +1672,33 @@ function Workstation({
           close={() => showHistory(undefined)}
         />
       )}
-      {correctionOpen && (
+      {correctionDialog === "reset" && (
+        <DeskModal
+          title={`Reset amount to ${money(requested)} USD?`}
+          centered
+          width={440}
+          aria-describedby="reset-amount-warning"
+          okText="Reset amount"
+          onOk={resetAmount}
+          onCancel={() => showCorrection(undefined)}
+        >
+          <p id="reset-amount-warning">
+            This clears the current correction details. Other fields stay as
+            entered. You can still find the correction in Event history.
+          </p>
+        </DeskModal>
+      )}
+      {correctionDialog === "edit" && (
         <CorrectionDialog
           deposit={d}
           details={details}
-          close={() => showCorrection(false)}
+          close={() => showCorrection(undefined)}
           save={(note) => {
             const at = Date.now();
             set((prev) =>
               saveCorrection(prev, current, details.amount, note, at),
             );
-            showCorrection(false);
+            showCorrection(undefined);
             notice.success("Correction details saved");
           }}
         />

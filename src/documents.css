@@ -112,7 +112,12 @@
   gap:10px;
   font-weight:600;
 }
-.document-drop small { font-weight:400; }
+.document-drop small {
+  max-width:min(36ch, 100% - 24px);
+  font-weight:400;
+  text-align:center;
+  text-wrap:balance;
+}
 .document-pages, .document-picker, .document-label {
   display:flex;
   align-items:center;
@@ -128,6 +133,14 @@
 .document-picker > .ant-upload-wrapper { margin-inline-start:auto; }
 .document-picker .ant-btn { padding-inline:8px; gap:5px; }
 .document-picker .ant-upload-wrapper { width:auto; flex:none; }
+.upload-notice {
+  flex-basis:100%;
+  margin:0;
+  color:var(--muted);
+  font-size:0.8125rem;
+  line-height:calc(18 / 13);
+  text-wrap:pretty;
+}
 .document-picker .ant-segmented-item-label { padding-inline:3px; }
 .document-label { color:var(--muted); font-size:14px; }
 .document-options { max-width:min(360px, calc(100vw - 32px)); }
@@ -156,7 +169,7 @@
   margin-bottom:10px;
   padding:8px 12px;
   font-size:13px;
-  line-height:19px;
+  line-height:calc(19 / 13);
   overflow-wrap:anywhere;
   max-height:150px;
   overflow:auto;

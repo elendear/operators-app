@@ -704,8 +704,9 @@ export function DeskTools(props: ToolProps) {
             <strong>Use receipt amount</strong> to copy the value from the
             original receipt. For an uploaded document, enter the amount
             manually. Use <strong>Add correction details</strong> to record a
-            reason or an internal comment. Select <strong>Reset changes</strong>{" "}
-            to restore the requested amount.
+            reason or an internal comment. <strong>Reset amount</strong> restores
+            the requested amount and clears the current correction details.
+            Other fields and past decisions stay unchanged.
           </p>
           <p>
             <strong>Approve</strong> completes the deposit. If the payer,

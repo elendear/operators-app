@@ -23,7 +23,7 @@ import {
   RotateCw,
   Scan,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { DeskModal } from "./DeskModal";
 import {
   money,
@@ -268,6 +268,9 @@ function DocumentPreview({
   );
 }
 
+const uploadNotice =
+  "Use sample files only. Files stay in this browser, visible to all demo accounts.";
+
 function DocumentPicker({
   documents,
   uploads,
@@ -287,6 +290,7 @@ function DocumentPicker({
     );
   }
   const [hint, showHint] = useState(false);
+  const noticeId = useId();
   return (
     <div className="document-picker">
       {files.length ? (
@@ -347,11 +351,15 @@ function DocumentPicker({
         <Tooltip
           open={hint && !busy}
           onOpenChange={showHint}
+          trigger={["hover", "focus"]}
+          placement="left"
+          styles={{ root: { pointerEvents: "none" } }}
           mouseEnterDelay={0.45}
-          title={`Choose or drop ${formats} · ${maxMB} MB each. Saved only in this browser.`}
+          title={`Choose or drop ${formats} · ${maxMB} MB each.`}
         >
           <Button
             type="text"
+            aria-describedby={noticeId}
             disabled={busy}
             loading={busy}
             onClick={() => showHint(false)}
@@ -361,6 +369,7 @@ function DocumentPicker({
           </Button>
         </Tooltip>
       </Upload>
+      <p className="upload-notice" id={noticeId}>{uploadNotice}</p>
     </div>
   );
 }
@@ -473,6 +482,7 @@ export function ClientDocuments({
         <div className="document-drop">
           <UploadIcon size={26} />
           Drop files here
+          <small>{uploadNotice}</small>
           <small>
             {formats} · {maxMB} MB each
           </small>

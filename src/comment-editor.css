@@ -131,7 +131,7 @@ article[data-editing=true] { border-left: 2px solid var(--accent); padding-left:
   border: 1px solid transparent;
   border-radius: var(--field-radius);
   font-size: 14px;
-  line-height: 20px;
+  line-height: calc(20 / 14);
   overscroll-behavior: contain;
 }
 

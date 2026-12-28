@@ -73,8 +73,9 @@ export function LeaveShift({
           Active {s.queue.length} · Skipped {deferredRequests(s).length}
         </p>
         <p>
-          This browser keeps your queue, documents and history. Arrival and
-          return deadlines keep running.
+          This browser keeps your queue and history. Uploaded files stay
+          visible to all demo accounts in this browser. Arrival and return
+          deadlines keep running.
         </p>
         <UnsentDrafts drafts={drafts} jiraEdits={jiraEdits} />
         {unsent.length > 0 && (

@@ -92,7 +92,7 @@
   margin: 0;
   padding: 3px 9px;
   font-size: 14px;
-  line-height: 20px;
+  line-height: calc(20 / 14);
   color: var(--ink);
   background: var(--field-bg);
 }
@@ -194,5 +194,5 @@
   .desk-drawer .ant-drawer-header { min-height:90px; padding-block:8px; }
   .menu-footer {gap:4px;}
   .menu-footer .ant-btn {padding-inline:6px; gap:4px;}
-  .menu .ant-segmented-item-label { padding:5px 1px; white-space:normal; line-height:18px; }
+  .menu .ant-segmented-item-label { padding:5px 1px; white-space:normal; line-height:calc(18 / 14); }
 }
